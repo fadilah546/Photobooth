@@ -28,10 +28,12 @@ captureBtn.addEventListener("click", async () => {
   photosContainer.appendChild(strip);
 
   await countdown(timer);
-
+  flashScreen();
   for (let i = 0; i < 4; i++) {
     capturePhoto(strip);
-    if (i < 3) await delay(2000);
+    if (i < 3) 
+      await delay(2);
+      flashScreen();
   }
 
   strip.appendChild(caption);
@@ -60,10 +62,33 @@ function countdown(seconds) {
     }, 1000);
   });
 }
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function delay(seconds) {
+  return new Promise((resolve) => {
+    let count = seconds;
+    captureBtn.textContent = `Capturing.. ${count}`;
+    const interval = setInterval(() => {
+      count--;
+      if (count > 0) {
+        captureBtn.textContent = `Capturing.. ${count}`;
+      } else {
+        clearInterval(interval);
+        captureBtn.textContent = "Capture";
+        resolve();
+      }
+    }, 1000);
+  });
 }
+function flashScreen() {
+  const flash = document.getElementById("Flash");
+  flash.style.opacity = "1";      
+  setTimeout(() => {
+    flash.style.opacity = "0";    
+  }, 200);
+}
+
+// function delay(ms) {
+//   return new Promise((resolve) => setTimeout(resolve, ms));
+// }
 
 function capturePhoto(strip) {
   var canvas = document.createElement("canvas");
